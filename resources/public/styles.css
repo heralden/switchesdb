@@ -32,7 +32,8 @@ button {
 
 .container {
     display: grid;
-    grid-template-columns: minmax(min-content, 15em) auto;
+    /* --side-panel-width is set by dragging the side panel's resizer */
+    grid-template-columns: min(var(--side-panel-width, 22em), 60vw) auto;
 }
 
 .main-panel {
@@ -68,31 +69,58 @@ button {
     grid-column: 1;
     background-color: var(--bg-accent-color);
     box-shadow: 0 3px 10px rgb(0 0 0 / 0.2);
-    display: grid;
-    grid-template-rows: 2em 1.5em auto 1em;
-    height: calc(100vh - 1em);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-sizing: border-box;
+    height: 100vh;
     padding: 0.5em 0 0.5em 0.5em;
     z-index: 1;
 }
 
-.side-title {
-    grid-row: 1;
-}
-
-.filter-box {
-    grid-row: 2;
-}
-
 .switches-list {
-    grid-row: 3;
+    flex: 1;
     overflow: auto;
     list-style: none;
     padding-left: 0;
     margin: 0;
 }
 
-.side-footer {
-    grid-row: 4;
+.side-panel-resizer {
+    position: absolute;
+    top: 0;
+    right: -3px;
+    width: 6px;
+    height: 100%;
+    cursor: col-resize;
+    touch-action: none;
+    z-index: 2;
+}
+
+/* Grip: two short vertical lines centred on the divider, hinting it can be dragged */
+.side-panel-resizer::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 2px;
+    height: 2.5em;
+    transform: translate(-50%, -50%);
+    border-left: 2px solid var(--text-color);
+    border-right: 2px solid var(--text-color);
+    opacity: 0.5;
+}
+
+.side-panel-resizer:hover,
+.side-panel-resizer:focus-visible,
+.side-panel-resizing .side-panel-resizer {
+    background-color: var(--secondary-color);
+    outline: none;
+}
+
+.side-panel-resizing {
+    cursor: col-resize;
+    user-select: none;
 }
 
 .hide-side-panel {
@@ -177,15 +205,21 @@ button {
     }
 
     .side-panel {
-        width: 250px;
+        /* Same width as on desktop, but always leave a strip of the main
+           panel visible so it can be tapped to close the side panel. */
+        width: min(var(--side-panel-width, 22em), calc(100vw - 3em));
         position: absolute;
         top: 0;
         left: 0;
-        transition: left 0.5s ease-in;
+        transition: transform 0.5s ease-in;
     }
 
     .side-panel.hidden {
-        left: -260px;
+        transform: translateX(calc(-100% - 2px));
+    }
+
+    .side-panel.hidden .side-panel-resizer {
+        display: none;
     }
 
     .hide-side-panel {

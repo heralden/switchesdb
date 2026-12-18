@@ -4,6 +4,7 @@
             [clojure.string :as str]
             [switchesdb.charts :as charts]
             [switchesdb.utils :as utils]
+            [switchesdb.resizer :as resizer]
             [switchesdb.shared :refer [postfixes]]
             [goog.functions :refer [debounce]]))
 
@@ -54,7 +55,14 @@
                   :filters (:filters state)})
    [:footer.side-footer
     [:a {:href "https://github.com/heralden/switchesdb" :target "_blank"}
-     "Source"]]])
+     "Source"]]
+   [:div.side-panel-resizer
+    {:role "separator"
+     :tab-index 0
+     :title "Drag to resize. Double-click to fit visible names, again to fit all"
+     :on-pointer-down resizer/on-pointer-down
+     :on-key-down resizer/on-key-down
+     :on-dbl-click resizer/on-double-click}]])
 
 (defcomponent Analysis [{{:keys [id switches]} :analysis metadata :metadata settings :settings}]
   [:section {:key id}

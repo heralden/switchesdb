@@ -2,6 +2,7 @@
   (:require [dumdom.core :as dumdom]
             [switchesdb.components :refer [App]]
             [switchesdb.handler :refer [handle]]
+            [switchesdb.resizer :as resizer]
             [cljs.reader :as edn]
             [clojure.string :as str]))
 
@@ -53,6 +54,8 @@
                        :state @store})
                  container))
 
+(defonce restored-side-panel-width (resizer/restore!))
+
 (defonce only-once
   (-> (.fetch js/window "data/metadata.edn")
       (.then (fn [res] (.text res)))
@@ -66,7 +69,8 @@
                                               (swap! store handle action+ event))))
                (load-hash! (reset! metadata (edn/read-string edn-string)))
                (.addEventListener js/window "popstate" #(load-hash! @metadata))
-               (render)))))
+               (render)
+               (resizer/fit-initial!)))))
 
 (add-watch store ::render render)
 (add-watch store ::hash #(when (not= (:analyses %3) (:analyses %4))
